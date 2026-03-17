@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumosly — Sistema de Gestão Acadêmica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Playfair+Display:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ── LUMOSLY CORE STYLES ── */
+    :root {
+      --bg:#f2f0eb;--sf:#fff;--rs:#f7f6f1;--inp:#edeae3;
+      --bd:#dbd8d0;--bds:#c5c0b5;--bdx:#eeebe4;
+      --t1:#1a1814;--t2:#5a5650;--t3:#9a9690;
+      --acc:#b07808;--accd:rgba(176,120,8,.11);
+      --red:#b02820;--rbg:rgba(176,40,32,.08);--rb:rgba(176,40,32,.22);
+      --amb:#8a6208;--abg:rgba(138,98,8,.09);--ab:rgba(138,98,8,.22);
+      --grn:#1a6038;--gbg:rgba(26,96,56,.08);--gb:rgba(26,96,56,.22);
+      --blu:#144e8e;--bbg:rgba(20,78,142,.08);--bb:rgba(20,78,142,.2);
+      --lum1:#4f6ef7;--lum2:#a259f7;--lum3:#f75989;
+      --lum-grd:linear-gradient(120deg,#4f6ef7,#a259f7 55%,#f75989);
+      --lum-grd2:linear-gradient(135deg,#5b78ff,#b066ff);
+      --lum-dim:rgba(79,110,247,.1);
+    }
+    .dk {
+      --bg:#090c14;--sf:#111620;--rs:#171e2c;--inp:#171e2c;
+      --bd:#1e2838;--bds:#2a3850;--bdx:#18202e;
+      --t1:#ddd9cf;--t2:#6878a0;--t3:#364460;
+      --lum1:#6b87ff;--lum2:#b873ff;--lum3:#ff6b96;
+      --lum-grd:linear-gradient(120deg,#6b87ff,#b873ff 55%,#ff6b96);
+      --lum-grd2:linear-gradient(135deg,#6b87ff,#c078ff);
+      --lum-dim:rgba(107,135,255,.1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; font-family: 'DM Sans', sans-serif; }
+    body { background: var(--bg); color: var(--t1); transition: background .3s, color .3s; }
+
+    /* ── LAYOUT ── */
+    #app { height: 100vh; display: flex; flex-direction: column; }
+    .topbar {
+      height: 52px; display: flex; align-items: center; gap: 12px;
+      padding: 0 20px; background: var(--sf); border-bottom: 1px solid var(--bd);
+      flex-shrink: 0;
+    }
+    .lum-brand { display: flex; align-items: center; gap: 10px; }
+    .lum-icon {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: var(--lum-grd2); display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 0 1px rgba(107,135,255,.2), 0 3px 10px rgba(107,135,255,.25);
+    }
+    .lum-icon svg { width: 18px; height: 18px; }
+    .lum-word {
+      font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 800;
+      background: var(--lum-grd); -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent; background-clip: text;
+      letter-spacing: -.02em;
+    }
+    .body-layout { display: flex; flex: 1; overflow: hidden; }
+
+    /* ── SIDEBAR ── */
+    #sidebar {
+      width: 232px; min-width: 232px; background: #090d18;
+      display: flex; flex-direction: column; overflow-y: auto; flex-shrink: 0;
+    }
+    .sb-brand {
+      padding: 20px 18px 16px; border-bottom: 1px solid rgba(255,255,255,.05);
+      display: flex; align-items: center; gap: 11px; position: relative; overflow: hidden;
+    }
+    .sb-brand::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 10% 50%, rgba(107,135,255,.08), transparent 70%);
+      pointer-events: none;
+    }
+    .sb-lum-icon {
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--lum-grd2); position: relative; z-index: 1;
+      box-shadow: 0 0 0 1px rgba(107,135,255,.2), 0 4px 12px rgba(107,135,255,.25);
+    }
+    .sb-lum-word {
+      font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 800;
+      background: var(--lum-grd); -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent; background-clip: text;
+      letter-spacing: -.02em; position: relative; z-index: 1;
+    }
+    .sb-sub { font-size: 9px; color: rgba(255,255,255,.28); letter-spacing: .1em; text-transform: uppercase; margin-top: 2px; }
+    .sb-sec { font-size: 9px; font-weight: 500; color: rgba(255,255,255,.2); letter-spacing: .1em; text-transform: uppercase; padding: 14px 18px 4px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px; padding: 9px 18px;
+      cursor: pointer; border: none; background: none; width: 100%; text-align: left;
+      position: relative; transition: background .15s;
+    }
+    .nav-item:hover { background: rgba(255,255,255,.04); }
+    .nav-item.active { background: rgba(107,135,255,.12); }
+    .nav-item.active::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: var(--lum-grd2); border-radius: 0 2px 2px 0;
+    }
+    .nav-icon { width: 27px; height: 27px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 13px; background: rgba(255,255,255,.05); }
+    .nav-item.active .nav-icon { background: rgba(107,135,255,.15); }
+    .nav-label { font-size: 11.5px; color: rgba(255,255,255,.42); line-height: 1.25; }
+    .nav-item.active .nav-label { color: rgba(255,255,255,.92); font-weight: 500; }
+    .nav-badge { margin-left: auto; font-size: 9px; background: rgba(107,135,255,.2); color: #9ab0ff; padding: 1px 6px; border-radius: 8px; flex-shrink: 0; }
+    .sb-footer { margin-top: auto; padding: 14px 18px; border-top: 1px solid rgba(255,255,255,.05); }
+    .user-chip { display: flex; align-items: center; gap: 9px; }
+    .user-av { width: 30px; height: 30px; border-radius: 50%; background: var(--lum-dim); border: 1.5px solid rgba(107,135,255,.3); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; color: var(--lum1); }
+    .user-name { font-size: 11px; color: rgba(255,255,255,.55); }
+    .user-role { font-size: 9px; color: rgba(255,255,255,.25); }
+    .user-lum-tag { font-size: 8px; color: rgba(107,135,255,.5); letter-spacing: .07em; margin-top: 1px; }
+
+    /* ── MAIN ── */
+    #main { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+    #content { flex: 1; overflow-y: auto; padding: 24px; }
+
+    /* ── DASHBOARD PLACEHOLDER ── */
+    .dash-greet { font-size: 9px; color: var(--t3); text-transform: uppercase; letter-spacing: .09em; margin-bottom: 4px; }
+    .dash-title { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--t1); margin-bottom: 20px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat-card { background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; padding: 16px 18px; position: relative; overflow: hidden; }
+    .stat-accent { position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+    .stat-label { font-size: 9px; color: var(--t3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+    .stat-num { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 600; color: var(--t1); }
+    .stat-sub { font-size: 10px; color: var(--t2); margin-top: 4px; }
+    .info-card { background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+    .info-card h3 { font-family: 'Playfair Display', serif; font-size: 16px; color: var(--t1); margin-bottom: 10px; }
+    .info-card p { font-size: 13px; color: var(--t2); line-height: 1.7; }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+    .feature-item { background: var(--rs); border: 1px solid var(--bd); border-radius: 10px; padding: 14px; }
+    .feature-icon { font-size: 20px; margin-bottom: 6px; }
+    .feature-name { font-size: 12px; font-weight: 500; color: var(--t1); margin-bottom: 3px; }
+    .feature-desc { font-size: 11px; color: var(--t3); }
+
+    /* ── THEME TOGGLE ── */
+    .theme-btn { display: flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 20px; background: var(--rs); border: 1px solid var(--bd); cursor: pointer; font-size: 11px; color: var(--t2); font-family: 'DM Sans', sans-serif; }
+    .trk { width: 26px; height: 15px; border-radius: 8px; background: var(--bds); position: relative; flex-shrink: 0; transition: background .25s; }
+    .dk .trk { background: var(--lum1); }
+    .thb { width: 11px; height: 11px; border-radius: 50%; background: var(--sf); position: absolute; top: 2px; left: 2px; transition: transform .25s; }
+    .dk .thb { transform: translateX(11px); }
+    .ml { margin-left: auto; }
+
+    /* ── LUMOSLY FOOTER ── */
+    .lum-footer { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 12px; border-top: 1px solid var(--bd); font-size: 10px; color: var(--t3); flex-shrink: 0; background: var(--sf); }
+    .lum-footer-icon { width: 16px; height: 16px; border-radius: 4px; background: var(--lum-grd2); display: inline-flex; align-items: center; justify-content: center; }
+    .lum-footer-word { font-family: 'Sora', sans-serif; font-size: 11px; font-weight: 800; background: var(--lum-grd); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+    @media (max-width: 768px) {
+      #sidebar { display: none; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .feature-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="dk">
+<div id="app">
+  <div class="topbar">
+    <div class="lum-brand">
+      <div class="lum-icon">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L14.5 8.5H21.5L16 12.5L18.5 19.5L12 15.5L5.5 19.5L8 12.5L2.5 8.5H9.5L12 2Z" fill="white" fill-opacity=".92"/><circle cx="12" cy="12" r="3.5" fill="white" fill-opacity=".35"/></svg>
+      </div>
+      <span class="lum-word">Lumosly</span>
+    </div>
+    <div class="ml" style="display:flex;align-items:center;gap:10px">
+      <span style="font-size:11px;padding:3px 10px;border-radius:20px;background:var(--rs);border:1px solid var(--bd);color:var(--t3)">1° Semestre 2025</span>
+      <button class="theme-btn" onclick="toggleTheme()">
+        <div class="trk"><div class="thb"></div></div>
+        <span id="tl">Escuro</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="body-layout">
+    <nav id="sidebar">
+      <div class="sb-brand">
+        <div class="sb-lum-icon">
+          <svg viewBox="0 0 24 24" fill="none" width="20" height="20"><path d="M12 2L14.5 8.5H21.5L16 12.5L18.5 19.5L12 15.5L5.5 19.5L8 12.5L2.5 8.5H9.5L12 2Z" fill="white" fill-opacity=".92"/><circle cx="12" cy="12" r="3.5" fill="white" fill-opacity=".35"/></svg>
+        </div>
+        <div>
+          <div class="sb-lum-word">Lumosly</div>
+          <div class="sb-sub">Sistema Acadêmico</div>
+        </div>
+      </div>
+      <div class="sb-sec">Principal</div>
+      <button class="nav-item active"><div class="nav-icon">🏛</div><span class="nav-label">Dashboard</span></button>
+      <button class="nav-item"><div class="nav-icon">🔔</div><span class="nav-label">Alunos em Monitoramento</span><span class="nav-badge">4</span></button>
+      <button class="nav-item"><div class="nav-icon">👥</div><span class="nav-label">Alunos</span><span class="nav-badge">36</span></button>
+      <button class="nav-item"><div class="nav-icon">📊</div><span class="nav-label">Notas</span></button>
+      <button class="nav-item"><div class="nav-icon">📋</div><span class="nav-label">Comissões de Práticos</span></button>
+      <div class="sb-sec">Acadêmico</div>
+      <button class="nav-item"><div class="nav-icon">📅</div><span class="nav-label">Cronograma de Classes</span></button>
+      <button class="nav-item"><div class="nav-icon">📚</div><span class="nav-label">PAC de Estudos</span></button>
+      <button class="nav-item"><div class="nav-icon">🎓</div><span class="nav-label">Ajudantes de Cátedra</span><span class="nav-badge">6</span></button>
+      <div class="sb-footer">
+        <div class="user-chip">
+          <div class="user-av">PF</div>
+          <div>
+            <div class="user-name">Prof. Fernández</div>
+            <div class="user-role">Titular da Cátedra</div>
+            <div class="user-lum-tag">via Lumosly ✦</div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div id="main">
+      <div id="content">
+        <div class="dash-greet">Semana 14 · Ciclo Lectivo 2025</div>
+        <div class="dash-title">Bom dia, Professor Fernández 👋</div>
+
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-accent" style="background:#e8b84b"></div><div class="stat-label">Total de Alunos</div><div class="stat-num">36</div><div class="stat-sub">6 comissões ativas</div></div>
+          <div class="stat-card"><div class="stat-accent" style="background:#36a860"></div><div class="stat-label">Aprovados ≥ 7</div><div class="stat-num" style="color:#36a860">22</div><div class="stat-sub">61% do total</div></div>
+          <div class="stat-card" style="border-color:rgba(216,88,72,.3)"><div class="stat-accent" style="background:#d85848"></div><div class="stat-label">Em Risco</div><div class="stat-num" style="color:#d85848">4</div><div class="stat-sub">Precisam atenção</div></div>
+          <div class="stat-card"><div class="stat-accent" style="background:#6b87ff"></div><div class="stat-label">Próximo Repaso</div><div class="stat-num" style="font-size:20px;padding-top:4px">21 Mar</div><div class="stat-sub">⏰ em 5 dias</div></div>
+        </div>
+
+        <div class="info-card">
+          <h3>✦ Bem-vindo ao Lumosly</h3>
+          <p>Sistema de gestão acadêmica para professores e cátedras universitárias. Gerencie alunos, notas, comissões, cronogramas e muito mais em uma única plataforma.</p>
+          <div class="feature-grid">
+            <div class="feature-item"><div class="feature-icon">📊</div><div class="feature-name">Data Grid Avançado</div><div class="feature-desc">Inline editing com teclado numérico e colunas congeladas</div></div>
+            <div class="feature-item"><div class="feature-icon">🔐</div><div class="feature-name">Transferência Segura</div><div class="feature-desc">PIN de autorização para mover alunos entre comissões</div></div>
+            <div class="feature-item"><div class="feature-icon">🚨</div><div class="feature-name">Redistribuição de Emergência</div><div class="feature-desc">Arquive comissões e redistribua alunos automaticamente</div></div>
+            <div class="feature-item"><div class="feature-icon">⚖</div><div class="feature-name">Distribuição Automática</div><div class="feature-desc">Divisão matemática igualitária de alunos</div></div>
+            <div class="feature-item"><div class="feature-icon">🧮</div><div class="feature-name">Fórmula 60/30/10</div><div class="feature-desc">Cálculo automático: Teóricas 60% · Práticas 30% · Parcialitos 10%</div></div>
+            <div class="feature-item"><div class="feature-icon">🌙</div><div class="feature-name">Dark / Light Mode</div><div class="feature-desc">Tema escuro e claro com transição suave</div></div>
+          </div>
+        </div>
+
+        <div style="text-align:center;margin-top:20px;padding:16px;background:var(--rs);border:1px solid var(--bd);border-radius:12px">
+          <p style="font-size:12px;color:var(--t3)">Esta é a versão estática do projeto Lumosly. O aplicativo completo e interativo está disponível no repositório.</p>
+          <p style="font-size:11px;color:var(--t3);margin-top:6px">Ver todos os arquivos do projeto para as implementações completas de cada aba.</p>
+        </div>
+      </div>
+      <div class="lum-footer">
+        <div class="lum-footer-icon"><svg viewBox="0 0 20 20" fill="none" width="10" height="10"><path d="M10 2L12.5 7.5H18L13.5 11L15.5 17L10 13.5L4.5 17L6.5 11L2 7.5H7.5L10 2Z" fill="white"/></svg></div>
+        <span class="lum-footer-word">Lumosly</span>
+        <span>· Sistema de Gestão Acadêmica · 2025</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let dark = true;
+  function toggleTheme() {
+    dark = !dark;
+    document.body.classList.toggle('dk', dark);
+    document.getElementById('tl').textContent = dark ? 'Escuro' : 'Claro';
+  }
+</script>
+</body>
+</html>
